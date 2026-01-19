@@ -1,0 +1,17 @@
+export const env = {
+  supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
+  supabaseAnonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "",
+  supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY ?? "",
+  adminApiKey: process.env.ADMIN_API_KEY,
+  siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "",
+  mercadopagoAccessToken: process.env.MERCADOPAGO_ACCESS_TOKEN,
+  mercadopagoWebhookSecret: process.env.MERCADOPAGO_WEBHOOK_SECRET,
+  mercadopagoPublicKey: process.env.NEXT_PUBLIC_MERCADOPAGO_PUBLIC_KEY,
+  stripeSecretKey: process.env.STRIPE_SECRET_KEY,
+  stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET,
+  shippingOriginCep: process.env.SHIPPING_ORIGIN_CEP ?? "",
+  frenetToken: process.env.FRENET_TOKEN,
+  frenetApiUrl: process.env.FRENET_API_URL ?? "",
+  frenetServiceSedex: process.env.FRENET_SERVICE_SEDEX ?? "",
+};

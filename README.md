@@ -1,36 +1,106 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CompreiNoJN (StockManage)
+Loja pequena com catalogo, estoque e checkout Pix. Foco em velocidade, simplicidade e controle do vendedor.
 
-## Getting Started
+## Features
+- Catalogo com filtros, carrossel de imagens e selos (novo/usado, promo, estoque)
+- Pagina do produto com imagens e detalhes
+- Carrinho com simulacao de frete e resumo
+- Checkout Pix com Mercado Pago
+- Dashboard seller/admin para criar e editar anuncios
+- Upload de imagens no Supabase Storage
+- Frete via Frenet (Loggi, Sedex, PAC e outros)
 
-First, run the development server:
+## Stack
+- Next.js (App Router) + TypeScript + Tailwind
+- Supabase (Postgres, Auth, Storage)
+- Framer Motion
+- Mercado Pago (Pix)
+- Frenet (cotacao de frete)
 
+## Rodar local
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+# http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Variaveis de ambiente
+Copie `.env.example` para `.env.local`:
+```
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
+ADMIN_API_KEY=
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+NEXT_PUBLIC_WHATSAPP_NUMBER=5599999999999
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+MERCADOPAGO_ACCESS_TOKEN=
+MERCADOPAGO_WEBHOOK_SECRET=
+NEXT_PUBLIC_MERCADOPAGO_PUBLIC_KEY=
 
-## Learn More
+STRIPE_SECRET_KEY=
+STRIPE_WEBHOOK_SECRET=
 
-To learn more about Next.js, take a look at the following resources:
+SHIPPING_ORIGIN_CEP=80310-660
+FRENET_TOKEN=
+FRENET_API_URL=https://api.frenet.com.br/shipping/quote
+FRENET_SERVICE_SEDEX=
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Supabase (banco + storage)
+1) Rode `supabase/schema.sql` no SQL Editor.
+2) Crie bucket `product-images` (public).
+3) Auth roles: `buyer`, `seller`, `admin`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Gerar tipos do banco (opcional)
+```bash
+npx supabase@latest gen types typescript --project-id <seu_id> --schema public > src/types/database.ts
+```
 
-## Deploy on Vercel
+## Mercado Pago (Pix)
+- Endpoint: `POST /api/checkout/pix`
+- Webhook: `POST /api/webhooks/mercadopago`
+- Configure o webhook no painel MP apontando para:
+  - `https://SEU-DOMINIO/api/webhooks/mercadopago`
+- Em ambiente local use um tunel (ex: ngrok) e atualize `NEXT_PUBLIC_SITE_URL`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Frete (Frenet)
+- Endpoint: `POST /api/shipping/quote`
+- Usa `SHIPPING_ORIGIN_CEP` como origem
+- Retorna lista de transportadoras e valores
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Promover usuario para seller/admin
+PowerShell:
+```powershell
+$AdminToken = "SUA_ADMIN_API_KEY"
+$Body = @{ userId = "<UUID>"; role = "seller" } | ConvertTo-Json
+Invoke-RestMethod -Method Post `
+  -Uri "http://localhost:3000/api/admin/promote-seller" `
+  -Headers @{ "x-admin-token" = $AdminToken; "Content-Type" = "application/json" } `
+  -Body $Body
+```
+
+## Deploy
+- Vercel (Next) + Supabase (DB)
+- Configure as envs no Vercel
+- Atualize `NEXT_PUBLIC_SITE_URL` com o dominio real
+
+## Git (criar e conectar)
+```bash
+git status
+git add .
+git commit -m "init: CompreiNoJN"
+git remote add origin <URL_DO_REPO>
+git push -u origin main
+```
+
+## Rotas principais
+- `/` landing
+- `/catalog`
+- `/products/[slug]`
+- `/cart`
+- `/checkout`
+- `/orders` e `/orders/[id]`
+- `/dashboard`
+
